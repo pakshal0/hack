@@ -19,6 +19,9 @@ yarn-error.log*
 .env.local
 .env.*.local
 
+# Vercel project link
+.vercel
+
 # Editors / OS
 .vscode/
 .idea/

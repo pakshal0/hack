@@ -8,7 +8,9 @@ import { toWav } from './audio'
 import { getToken } from './auth'
 import { clockTime, toDateKey } from './format'
 
-const BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000'
+// Once deployed, the backend answers on the same address as the page (vercel.json).
+const BASE =
+  import.meta.env.VITE_API_BASE || (import.meta.env.PROD ? '' : 'http://localhost:8000')
 
 /** The backend could not be reached at all, as opposed to returning an error. */
 export class OfflineError extends Error {}
@@ -28,6 +30,8 @@ async function request(path, options = {}, timeoutMs = 20000) {
     if (err.name === 'TimeoutError') throw new Error('The server took too long to respond.')
     throw new OfflineError('Backend is not reachable.')
   }
+  // The host refuses this before the backend sees it, so there is no message to read.
+  if (res.status === 413) throw new Error('This audio is too long. Use a note under 2 minutes.')
   if (!res.ok) {
     const body = await res.json().catch(() => null)
     throw new Error(
